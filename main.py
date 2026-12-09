@@ -1,9 +1,13 @@
 """64-Maze Blitz solver: shortest 4-directional path per maze, or -1.
 
 Reads the batch from /input/<id>.in (the only file in /input) and writes
-one answer line per maze to /output/<id>.out. With a file path argument it
-reads that file and prints the answers; with neither it reads stdin and
-prints the answers (handy for the listing's sample check).
+one answer line per maze to /output/<id>.out. The directories come from
+MAKEFUN_INPUT_DIR and MAKEFUN_OUTPUT_DIR when those are set, so the same
+program runs under the grader's process driver, where the mounts are
+host directories rather than paths at the filesystem root. With a file
+path argument it reads that file and prints the answers; with neither
+it reads stdin and prints the answers (handy for the listing's sample
+check).
 
 Method: breadth-first search over a flat grid padded with a one-cell wall
 border, level by level, with plain lists as frontiers. The border means
@@ -82,18 +86,20 @@ def main():
             data = f.read()
         sys.stdout.write(solve_batch(data))
         return
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     names = []
     try:
-        names = os.listdir("/input")
+        names = os.listdir(in_dir)
     except OSError:
         names = []
     if names:
         name = names[0]
-        with open("/input/" + name, "rb") as f:
+        with open(in_dir + "/" + name, "rb") as f:
             data = f.read()
         stem = name[:-3] if name.endswith(".in") else name
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/" + stem + ".out", "wb") as f:
+        os.makedirs(out_dir, exist_ok=True)
+        with open(out_dir + "/" + stem + ".out", "wb") as f:
             f.write(solve_batch(data).encode())
     else:
         data = sys.stdin.buffer.read()
